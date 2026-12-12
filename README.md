@@ -1,2 +1,2 @@
-# Challenge-OSINT-for-beginners
-A small OSINT challenge for beginners 
+# Challenge-OSINT-pour-débutants
+Un petit challenge OSINT pour débutants
