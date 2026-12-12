@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ Guardia Cybersecurity School | CTF OSINT : Pivot d'Identité</title>
+
+    <!-- Favicon Guardia -->
+    <link rel="icon" type="image/png" href="assets/guardia_logo.png">
+    <link rel="apple-touch-icon" href="assets/guardia_logo.png">
+
+    <!-- Typographies officielles Guardia : Space Grotesk, Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700;800&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Palette Officielle Guardia Cybersecurity School */
+            --guardia-blue: #00CFF6;
+            --guardia-blue-hover: #38dcfa;
+            --guardia-blue-glow: rgba(0, 207, 246, 0.4);
+            --guardia-blue-subtle: rgba(0, 207, 246, 0.12);
+            --guardia-gold: #D6BE91;
+            --guardia-gold-hover: #e5d4b4;
+            --guardia-gold-glow: rgba(214, 190, 145, 0.35);
+            --guardia-gold-subtle: rgba(214, 190, 145, 0.12);
+            --guardia-gold-dark: #A97C50;
+
+            /* Fonds sombres Guardia (Charcoal Navy & Carbon) */
+            --bg-body: #0B0F19;
+            --bg-card: #121826;
+            --bg-card-hover: #162032;
+            --bg-card-elevated: #182236;
+            --bg-input: #070B12;
+            --border: #1E293B;
+            --border-hover: #334155;
+
+            /* Signaux et alertes */
+            --neon-green: #00FF9D;
+            --neon-green-glow: rgba(0, 255, 157, 0.3);
+            --neon-red: #FF3366;
+            --neon-yellow: #FFB703;
+
+            /* Textes */
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --text-dark: #070B12;
+
+            /* Typographies */
+            --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            padding-bottom: 60px;
+            background-image:
+                radial-gradient(circle at 12% 15%, rgba(0, 207, 246, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 88% 80%, rgba(214, 190, 145, 0.07) 0%, transparent 40%),
+                linear-gradient(rgba(0, 207, 246, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 207, 246, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+        }
+
+        /* Top Header Guardia */
+        header {
+            background: rgba(11, 15, 25, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(0, 207, 246, 0.25);
+            padding: 16px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .guardia-logo-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .guardia-logo-img {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            filter: drop-shadow(0 0 10px var(--guardia-blue-glow));
+            transition: transform 0.3s ease;
+        }
+
+        .guardia-logo-img:hover {
+            transform: scale(1.08) rotate(-3deg);
+        }
+
+        .brand-text-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .guardia-school-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-display);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            color: var(--guardia-gold);
+            text-transform: uppercase;
+        }
+
+        .guardia-school-pill::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--guardia-blue);
+            box-shadow: 0 0 8px var(--guardia-blue);
+        }
+
+        .brand-title {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .brand-ctf-badge {
+            background: rgba(0, 207, 246, 0.15);
+            border: 1px solid var(--guardia-blue);
+            color: var(--guardia-blue);
+            font-size: 0.68rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .brand-sub {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .creator-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(214, 190, 145, 0.08);
+            border: 1px solid rgba(214, 190, 145, 0.25);
+            padding: 7px 15px;
+            border-radius: 20px;
+            font-family: var(--font-display);
+            font-size: 0.86rem;
+            color: var(--text-muted);
+            letter-spacing: 0.4px;
+            box-shadow: 0 0 15px rgba(214, 190, 145, 0.08);
+            transition: all 0.25s ease;
+        }
+
+        .creator-tag:hover {
+            border-color: var(--guardia-blue);
+            color: #FFFFFF;
+            box-shadow: 0 0 16px var(--guardia-blue-glow);
+            transform: translateY(-1px);
+        }
+
+        .creator-name {
+            color: var(--guardia-gold);
+            font-weight: 700;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 920px;
+            margin: 28px auto;
+            padding: 0 20px;
+        }
+
+        /* Banner info Guardia */
+        .guardia-banner-intro {
+            background: linear-gradient(90deg, rgba(0, 207, 246, 0.08) 0%, rgba(214, 190, 145, 0.08) 100%);
+            border: 1px solid rgba(0, 207, 246, 0.2);
+            border-radius: 10px;
+            padding: 14px 20px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .guardia-intro-text {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .guardia-intro-text strong {
+            color: #FFFFFF;
+        }
+
+        /* Briefing Card (Guardia Gold Theme) */
+        .riddle-card {
+            background: linear-gradient(135deg, rgba(214, 190, 145, 0.12) 0%, rgba(18, 24, 38, 0.96) 65%);
+            border: 2px solid var(--guardia-gold);
+            box-shadow: 0 0 24px var(--guardia-gold-glow);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .riddle-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle, var(--guardia-gold-glow) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .riddle-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .riddle-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--guardia-gold);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .riddle-time-tag {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--guardia-gold);
+            font-weight: 700;
+            border: 1px solid var(--guardia-gold);
+            padding: 3px 9px;
+            border-radius: 5px;
+            background: rgba(214, 190, 145, 0.1);
+        }
+
+        .riddle-intro-p {
+            font-size: 0.95rem;
+            color: #E2E8F0;
+            line-height: 1.6;
+        }
+
+        .riddle-text {
+            background: #070B12;
+            border-left: 4px solid var(--guardia-gold);
+            padding: 18px 20px;
+            border-radius: 6px;
+            font-size: 1.05rem;
+            color: #FFFFFF;
+            margin: 16px 0;
+            line-height: 1.65;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .riddle-text strong {
+            color: var(--guardia-gold);
+        }
+
+        .method-pills {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .method-pill {
+            background: rgba(7, 11, 18, 0.75);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        .method-pill strong {
+            display: block;
+            color: var(--guardia-blue);
+            font-family: var(--font-display);
+            margin-bottom: 2px;
+        }
+
+        /* Target Unlocked Banner */
+        .target-banner {
+            background: linear-gradient(135deg, rgba(0, 207, 246, 0.14) 0%, rgba(18, 24, 38, 0.95) 70%);
+            border: 1px solid rgba(0, 207, 246, 0.4);
+            border-left: 5px solid var(--guardia-blue);
+            border-radius: 12px;
+            padding: 18px 24px;
+            margin-bottom: 22px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .target-banner.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .target-info h3 {
+            font-family: var(--font-display);
+            font-size: 1.08rem;
+            color: #FFFFFF;
+            margin-bottom: 4px;
+        }
+
+        /* Step Progression Cards */
+        .step-block {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+        }
+
+        .step-block.locked {
+            opacity: 0.45;
+            pointer-events: none;
+            filter: grayscale(0.5);
+        }
+
+        .step-block.done {
+            border-color: var(--neon-green);
+            background: linear-gradient(135deg, rgba(0, 255, 157, 0.05) 0%, var(--bg-card) 60%);
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.12);
+            opacity: 1;
+        }
+
+        .step-block:not(.locked):not(.done) {
+            border-color: var(--guardia-blue);
+            box-shadow: 0 0 20px var(--guardia-blue-glow);
+        }
+
+        .step-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .step-title {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-badge {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 4px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .badge-locked {
+            background: #1C2434;
+            color: #64748B;
+            border: 1px solid #334155;
+        }
+
+        .badge-pending {
+            background: var(--guardia-blue-subtle);
+            color: var(--guardia-blue);
+            border: 1px solid var(--guardia-blue);
+            box-shadow: 0 0 10px var(--guardia-blue-glow);
+        }
+
+        .badge-done {
+            background: rgba(0, 255, 157, 0.15);
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+            box-shadow: 0 0 10px var(--neon-green-glow);
+        }
+
+        .step-instruction {
+            font-size: 0.95rem;
+            color: #E2E8F0;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .step-instruction strong {
+            color: var(--guardia-blue);
+        }
+
+        .step-instruction em {
+            color: var(--guardia-gold);
+            font-style: normal;
+            font-weight: 600;
+        }
+
+        /* Inputs & Buttons */
+        .input-row {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .flag-field {
+            flex: 1;
+            background: var(--bg-input);
+            border: 1.5px solid var(--border);
+            color: #FFFFFF;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            outline: none;
+            transition: all 0.25s;
+        }
+
+        .flag-field:focus {
+            border-color: var(--guardia-blue);
+            box-shadow: 0 0 14px var(--guardia-blue-glow);
+            background: #0A0F1B;
+        }
+
+        .btn-validate {
+            background: linear-gradient(135deg, var(--guardia-blue) 0%, #009BC4 100%);
+            color: var(--text-dark);
+            border: none;
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 800;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 14px var(--guardia-blue-glow);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-validate:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(0, 207, 246, 0.5);
+            filter: brightness(1.05);
+        }
+
+        .btn-validate-gold {
+            background: linear-gradient(135deg, var(--guardia-gold) 0%, var(--guardia-gold-dark) 100%);
+            color: #070B12;
+            box-shadow: 0 4px 14px var(--guardia-gold-glow);
+        }
+
+        /* Status & Feedback */
+        .status-msg {
+            font-size: 0.88rem;
+            margin-top: 8px;
+            font-weight: 600;
+            display: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+
+        .status-msg.success {
+            display: block;
+            color: var(--neon-green);
+            background: rgba(0, 255, 157, 0.1);
+            border: 1px solid rgba(0, 255, 157, 0.3);
+        }
+
+        .status-msg.error {
+            display: block;
+            color: var(--neon-red);
+            background: rgba(255, 51, 102, 0.1);
+            border: 1px solid rgba(255, 51, 102, 0.3);
+        }
+
+        /* Modals */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(7, 11, 18, 0.88);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #101624;
+            border: 2px solid var(--guardia-blue);
+            box-shadow: 0 0 45px var(--guardia-blue-glow);
+            border-radius: 16px;
+            max-width: 620px;
+            width: 100%;
+            padding: 32px;
+            text-align: center;
+            position: relative;
+            animation: modalPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-card h2 {
+            font-family: var(--font-display);
+            font-size: 1.9rem;
+            color: #FFFFFF;
+            margin-bottom: 6px;
+            font-weight: 800;
+        }
+
+        .badge-guardia-cert {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(214, 190, 145, 0.15);
+            border: 1px solid var(--guardia-gold);
+            color: var(--guardia-gold);
+            font-family: var(--font-display);
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 20px;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .badge-final {
+            background: #070B12;
+            border: 1.5px solid var(--neon-green);
+            padding: 16px;
+            border-radius: 10px;
+            margin: 18px 0;
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            color: var(--neon-green);
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(0, 255, 157, 0.2);
+            word-break: break-word;
+        }
+
+        /* Footer Guardia */
+        footer {
+            margin-top: 48px;
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            padding-top: 24px;
+        }
+
+        footer strong {
+            color: var(--guardia-gold);
+        }
+
+        footer a {
+            color: var(--guardia-blue);
+            text-decoration: none;
+        }
+
+        @media (max-width: 680px) {
+            header { padding: 12px 16px; }
+            .brand-group { gap: 10px; }
+            .guardia-logo-img { width: 38px; height: 38px; }
+            .brand-title { font-size: 1.1rem; }
+            .input-row { flex-direction: column; }
+            .btn-validate { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Guardia Cybersecurity School -->
+    <header>
+        <div class="brand-group">
+            <div class="guardia-logo-wrap">
+                <img src="assets/guardia_logo.png" alt="Guardia Cybersecurity School Logo" class="guardia-logo-img">
+            </div>
+            <div class="brand-text-container">
+                <div class="guardia-school-pill">Guardia Cybersecurity School</div>
+                <div class="brand-title">
+                    <span>⚡ OPÉRATION TRACE CINÉPHILE</span>
+                    <span class="brand-ctf-badge">CTF OSINT</span>
+                </div>
+                <div class="brand-sub">Pivot d'Identité & Énumération Multi-Plateformes</div>
+            </div>
+        </div>
+
+        <div class="creator-tag">
+            <span>créé par <strong class="creator-name">Ch!mère</strong></span>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Banner Intro Guardia -->
+        <div class="guardia-banner-intro">
+            <div class="guardia-intro-text">
+                <span>🛡️ <strong>Atelier Pédagogique Guardia :</strong> Renseignement en sources ouvertes (OSINT), pivot par pseudonyme & hygiène numérique.</span>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- BRIEFING DE LA MISSION -->
+        <!-- ========================================== -->
+        <div class="riddle-card">
+            <div class="riddle-header">
+                <span class="riddle-title">🎬 ÉNONCÉ DU CHALLENGE OSINT</span>
+                <span class="riddle-time-tag">OUTIL : SHERLOCK</span>
+            </div>
+            <p class="riddle-intro-p">
+                Votre objectif est de remonter l'empreinte numérique publique d'une cible à partir d'une seule phrase de contexte :
+            </p>
+
+            <div class="riddle-text">
+                <em>« Le flag est le <strong>personnage principal du film préféré de Louenne</strong>, qui a <strong>20 ans</strong>. »</em>
+            </div>
+
+            <div class="method-pills">
+                <div class="method-pill">
+                    <strong>1. Profilage biographique</strong>
+                    Déduire un pseudonyme probable à partir du prénom et de l'année de naissance.
+                </div>
+                <div class="method-pill">
+                    <strong>2. Énumération via Sherlock</strong>
+                    Identifier les réseaux thématiques où ce pseudonyme est enregistré.
+                </div>
+                <div class="method-pill">
+                    <strong>3. Extraction & Pivot</strong>
+                    Consulter le profil cinéphile découvert pour identifier le film favori et son protagoniste.
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- ÉTAPE 1 : DÉDUCTION DU PSEUDONYME -->
+        <!-- ========================================== -->
+        <div id="blockStep1" class="step-block">
+            <div class="step-head">
+                <div class="step-title">
+                    <span>🚩 Étape 1 : Déduction du Pseudonyme</span>
+                </div>
+                <span id="badgeStep1" class="step-badge badge-pending">ACTIF</span>
+            </div>
+            <p class="step-instruction">
+                À partir de l'énoncé (prénom et âge actuel de <strong>Louenne</strong>), déduisez le <strong>pseudonyme</strong> qu'elle utilise sur Internet en combinant son prénom et l'indice lié à sa date de naissance.
+            </p>
+            <div class="input-row">
+                <input type="text" id="inputStep1" class="flag-field" placeholder="Entrez le pseudonyme déduit...">
+                <button class="btn-validate" onclick="submitFlag(1)">Valider l'Étape 1</button>
+            </div>
+            <div id="statusStep1" class="status-msg"></div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- ÉTAPE 2 : IDENTIFICATION DU FILM PRÉFÉRÉ -->
+        <!-- ========================================== -->
+        <div id="blockStep2" class="step-block locked">
+            <div class="step-head">
+                <div class="step-title">
+                    <span>🚩 Étape 2 : Analyse du Profil & Film Préféré</span>
+                </div>
+                <span id="badgeStep2" class="step-badge badge-locked">VERROUILLÉ</span>
+            </div>
+            <p class="step-instruction">
+                Utilisez l'outil OSINT <strong>Sherlock</strong> sur ce pseudonyme pour retrouver le profil public de Louenne sur une plateforme dédiée au cinéma, puis examinez ses listes, favoris ou sa biographie. Quel est le <strong>film préféré</strong> de Louenne ?
+            </p>
+            <div class="input-row">
+                <input type="text" id="inputStep2" class="flag-field" placeholder="Entrez le titre du film préféré...">
+                <button class="btn-validate" onclick="submitFlag(2)">Valider l'Étape 2</button>
+            </div>
+            <div id="statusStep2" class="status-msg"></div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- ÉTAPE 3 : LE FLAG FINAL (PERSONNAGE PRINCIPAL) -->
+        <!-- ========================================== -->
+        <div id="blockStep3" class="step-block locked">
+            <div class="step-head">
+                <div class="step-title">
+                    <span>🚩 Étape 3 : Validation du Flag Final</span>
+                </div>
+                <span id="badgeStep3" class="step-badge badge-locked">VERROUILLÉ</span>
+            </div>
+            <p class="step-instruction">
+                Dernier pivot : identifiez le <strong>personnage principal</strong> du film préféré de Louenne et validez le flag final du challenge !
+            </p>
+            <div class="input-row">
+                <input type="text" id="inputStep3" class="flag-field" placeholder="Entrez le nom du personnage principal...">
+                <button class="btn-validate btn-validate-gold" onclick="submitFlag(3)">
+                    🏆 VALIDER LE FLAG FINAL
+                </button>
+            </div>
+            <div id="statusStep3" class="status-msg"></div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div style="margin-bottom: 8px;">
+                <img src="assets/guardia_logo.png" alt="Guardia Logo" style="width: 24px; vertical-align: middle; margin-right: 8px;">
+                <strong>Guardia Cybersecurity School</strong> — La 1ère école dédiée aux métiers de la Cybersécurité
+            </div>
+            <div>Atelier Pédagogique OSINT & Cyber-Hygiène • <a href="https://guardia.school" target="_blank" rel="noopener noreferrer">guardia.school</a></div>
+        </footer>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- VICTORY MODAL GUARDIA -->
+    <!-- ========================================== -->
+    <div id="victoryModal" class="modal">
+        <div class="modal-card">
+            <img src="assets/guardia_logo.png" alt="Guardia Crest" style="width: 84px; height: 84px; object-fit: contain; filter: drop-shadow(0 0 20px var(--guardia-blue-glow)); margin-bottom: 12px;">
+
+            <div class="badge-guardia-cert">CERTIFICATION ENQUÊTEUR OSINT // GUARDIA</div>
+
+            <h2>MISSION ACCOMPLIE !</h2>
+            <p style="color:#CBD5E1; font-size:1rem; margin-bottom:14px; line-height: 1.6;">
+                Bravo ! À partir d'un simple indice d'âge et d'un prénom, vous avez déduit le pseudonyme de Louenne, pivoté avec Sherlock et identifié le flag final.
+            </p>
+
+            <div class="badge-final" id="finalFlagDisplay">
+                FLAG VALIDÉ
+            </div>
+
+            <div style="background:#070B12; border:1px solid var(--border); border-left:4px solid var(--guardia-blue); border-radius:8px; padding:18px; text-align:left; font-size:0.88rem; color:var(--text-muted); margin-bottom:18px;">
+                <strong style="color:#FFFFFF; display:block; margin-bottom:8px; font-size:0.95rem;">🛡️ Débriefing Cyber-Hygiène (Guardia Cybersecurity School) :</strong>
+                • <strong>Pseudonymes prédictibles :</strong> Combiner son prénom et son année de naissance permet à un tiers de deviner votre identifiant sans aucun accès technique.<br>
+                • <strong>Réutilisation inter-plateformes :</strong> Utiliser le même pseudo partout permet aux outils d'énumération comme Sherlock de relier l'ensemble de vos profils publics en quelques secondes.<br>
+                • <strong>La règle d'or :</strong> Cloisonnez vos identités numériques avec des alias distincts et n'utilisez jamais vos œuvres ou personnages favoris comme réponses secrètes ou mots de passe.
+            </div>
+
+            <button class="btn-validate" style="width:100%; font-size: 1.05rem;" onclick="location.reload()">
+                🔄 Recommencer l'atelier
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /* Pure-JS SHA-256 (works offline on file:// origins without exposing plaintext answers in source) */
+        function sha256(ascii) {
+            function rightRotate(value, amount) {
+                return (value >>> amount) | (value << (32 - amount));
+            }
+            const mathPow = Math.pow;
+            const maxWord = mathPow(2, 32);
+            let result = '';
+            const words = [];
+            const asciiBitLength = ascii.length * 8;
+
+            const hash = [];
+            const k = [];
+            let primeCounter = 0;
+            const isComposite = {};
+
+            for (let candidate = 2; primeCounter < 64; candidate++) {
+                if (!isComposite[candidate]) {
+                    for (let i = 0; i < 313; i += candidate) {
+                        isComposite[i] = candidate;
+                    }
+                    hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+                    k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+                }
+            }
+
+            ascii += '\x80';
+            while ((ascii.length % 64) - 56) ascii += '\x00';
+            for (let i = 0; i < ascii.length; i++) {
+                const j = ascii.charCodeAt(i);
+                words[i >> 2] |= j << (((3 - i) % 4) * 8);
+            }
+            words[words.length] = (asciiBitLength / maxWord) | 0;
+            words[words.length] = asciiBitLength;
+
+            for (let j = 0; j < words.length;) {
+                const w = words.slice(j, (j += 16));
+                const oldHash = hash.slice(0);
+
+                for (let i = 0; i < 64; i++) {
+                    const w15 = w[i - 15], w2 = w[i - 2];
+                    const a = hash[0], e = hash[4];
+                    const temp1 =
+                        hash[7] +
+                        (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+                        ((e & hash[5]) ^ (~e & hash[6])) +
+                        k[i] +
+                        (w[i] =
+                            i < 16
+                                ? w[i]
+                                : (w[i - 16] +
+                                      (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+                                      w[i - 7] +
+                                      (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) |
+                                  0);
+                    const temp2 =
+                        (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+                        ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+
+                    hash.unshift((temp1 + temp2) | 0);
+                    hash[4] = (hash[4] + temp1) | 0;
+                    hash.pop();
+                }
+
+                for (let i = 0; i < 8; i++) {
+                    hash[i] = (hash[i] + oldHash[i]) | 0;
+                }
+            }
+
+            for (let i = 0; i < 8; i++) {
+                for (let j = 3; j + 1; j--) {
+                    const b = (hash[i] >> (j * 8)) & 255;
+                    result += (b < 16 ? '0' : '') + b.toString(16);
+                }
+            }
+            return result;
+        }
+
+        const STEP_DIGESTS = {
+            1: [
+                '54afb4967b2651c6f81a1b3bbabe54da566d8d7b9303dd55ce0cd762da8680d1'
+            ],
+            2: [
+                'ce6428728f8ac3494d0d055f8e5ff4d6cdf0b44756152efb33cf8af90025f411',
+                '760fa78f47c1d5b1a11c20126c601943cb550745b0dab2b65e01e64fb3e19b71'
+            ],
+            3: [
+                'fb6754e8789bcd5ed4bca8f7dd0dfbe7aafeb18599e1c99f22f0c21e5b8978da'
+            ]
+        };
+
+        /* Web Audio Synthesizer */
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const now = audioCtx.currentTime;
+
+                if (type === 'success') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(440, now);
+                    osc.frequency.setValueAtTime(659, now + 0.1);
+                    osc.frequency.setValueAtTime(880, now + 0.2);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else if (type === 'error') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(160, now);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                } else if (type === 'victory') {
+                    [523, 659, 784, 1046].forEach((f, i) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(f, now + i * 0.12);
+                        g.gain.setValueAtTime(0.12, now + i * 0.12);
+                        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.32);
+                        o.start(now + i * 0.12);
+                        o.stop(now + i * 0.12 + 0.32);
+                    });
+                }
+            } catch (e) {}
+        }
+
+        /* Normalization Helper */
+        function normalize(str) {
+            return (str || "")
+                .toLowerCase()
+                .trim()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/^flag\{/, '')
+                .replace(/\}$/, '')
+                .replace(/[@#_ \-'.:/()]/g, '');
+        }
+
+        /* Flag Validation */
+        function submitFlag(step) {
+            const input = document.getElementById('inputStep' + step);
+            const status = document.getElementById('statusStep' + step);
+            const val = input.value.trim();
+            const norm = normalize(val);
+
+            const digest = norm ? sha256(norm) : '';
+            const isCorrect = (STEP_DIGESTS[step] || []).includes(digest);
+
+            if (isCorrect) {
+                playSound('success');
+                const block = document.getElementById('blockStep' + step);
+                const badge = document.getElementById('badgeStep' + step);
+                block.classList.add('done');
+                badge.className = "step-badge badge-done";
+                badge.innerText = "✓ VALIDÉ";
+                status.className = "status-msg success";
+                status.innerText = "✓ Étape validée avec succès !";
+                input.disabled = true;
+
+                if (step < 3) {
+                    const nextBlock = document.getElementById('blockStep' + (step + 1));
+                    nextBlock.classList.remove('locked');
+                    const nextBadge = document.getElementById('badgeStep' + (step + 1));
+                    nextBadge.className = "step-badge badge-pending";
+                    nextBadge.innerText = "ACTIF";
+                    nextBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    playSound('victory');
+                    const cleanFlag = val
+                        .replace(/^flag\{/i, '')
+                        .replace(/\}$/, '')
+                        .trim()
+                        .toUpperCase()
+                        .replace(/[\s\-]+/g, '_');
+                    document.getElementById('finalFlagDisplay').innerText = "FLAG{" + cleanFlag + "}";
+                    document.getElementById('victoryModal').classList.add('show');
+                }
+            } else {
+                playSound('error');
+                status.className = "status-msg error";
+                status.innerText = "✗ Réponse incorrecte. Vérifiez votre déduction.";
+            }
+        }
+
+        /* Keyboard Enter Support */
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const active = document.activeElement;
+                if (!active) return;
+                if (active.id === 'inputStep1') submitFlag(1);
+                else if (active.id === 'inputStep2') submitFlag(2);
+                else if (active.id === 'inputStep3') submitFlag(3);
+            }
+        });
+    </script>
+</body>
+</html>
